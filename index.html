@@ -557,6 +557,10 @@
                         <i class="ph ph-trash"></i> Hapus Bukti Izin (>30 Hari)
                     </button>
                     <p class="text-[10px] text-slate-400 mt-2 text-center">Hanya menghapus gambar. Histori kehadiran tetap aman.</p>
+					<button onclick="picketApp.cleanOldStorageFiles()" class="w-full mt-3 py-3 bg-orange-50 text-orange-600 font-bold rounded-xl border border-orange-100 hover:bg-orange-100 transition text-sm flex items-center justify-center gap-2">
+                        <i class="ph ph-broom"></i> Bersihkan File Sampah Tugas (>30 Hari)
+                    </button>
+                    <p class="text-[10px] text-slate-400 mt-2 text-center">Otomatis mencari dan menghapus file PDF/Foto tugas (Inval maupun SAKTI) yang sudah usang.</p>
                 </div>
             </div>
         </div>
@@ -566,6 +570,8 @@
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
         import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
         import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, query, orderBy } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+        // TAMBAHAN: Impor Storage dan fungsi List/Delete
+        import { getStorage, ref as sRef, listAll, deleteObject } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
 
         // CONFIG BUKU INDUK SUPER ADMIN PUSAT
         const masterConfig = {
@@ -585,6 +591,7 @@
         let app = null;
         let auth = null;
         let db = null;
+        let storage = null; // TAMBAHAN Storage
 
         const APP_ID = 'presensi-sekolah-terintegrasi'; 
         const PATH_CONFIG = `artifacts/${APP_ID}/public/data/config`;
@@ -691,6 +698,7 @@
                     app = initializeApp(schoolData.config, "AppSekolah");
                     auth = getAuth(app);
                     db = getFirestore(app);
+                    storage = getStorage(app); // Tambahkan baris ini
                     await signInAnonymously(auth);
                     this.user = auth.currentUser;
 
@@ -1589,6 +1597,58 @@
                 } catch (e) {
                     console.error("Cleanup Error:", e);
                     alert("Gagal membersihkan data: " + e.message);
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = originalText;
+                }
+            }
+			
+			async cleanOldStorageFiles() {
+                if (!this.user || !confirm("Yakin ingin memindai dan menghapus SEMUA file lampiran tugas (Inval & SAKTI) yang berumur lebih dari 30 hari? Tindakan ini permanen.")) return;
+                
+                const btn = event.currentTarget;
+                const originalText = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Memindai file...';
+
+                try {
+                    // Batas waktu 30 hari yang lalu dalam satuan milidetik
+                    const thirtyDaysAgoMs = Date.now() - (30 * 24 * 60 * 60 * 1000);
+                    let deletedCount = 0;
+
+                    // Fungsi pembantu untuk memindai dan menghapus isi folder
+                    const scanAndDeleteFolder = async (folderName) => {
+                        const folderRef = sRef(storage, folderName);
+                        try {
+                            const res = await listAll(folderRef);
+                            const deletePromises = [];
+                            
+                            res.items.forEach((itemRef) => {
+                                // Nama file kita selalu diawali timestamp: "1790576348040_namafile.pdf"
+                                const parts = itemRef.name.split('_');
+                                if (parts.length > 0) {
+                                    const timestamp = parseInt(parts[0]);
+                                    if (!isNaN(timestamp) && timestamp < thirtyDaysAgoMs) {
+                                        deletePromises.push(deleteObject(itemRef));
+                                        deletedCount++;
+                                    }
+                                }
+                            });
+                            await Promise.all(deletePromises);
+                        } catch (e) {
+                            console.log(`Folder ${folderName} kosong atau tidak ditemukan.`);
+                        }
+                    };
+
+                    // Pindai 3 folder sampah utama sekaligus (Inval, SAKTI Guru, SAKTI Siswa)
+                    await scanAndDeleteFolder('lampiran_tugas_inval');
+                    await scanAndDeleteFolder('lampiran_tugas');
+                    await scanAndDeleteFolder('jawaban_siswa');
+
+                    alert(`Pembersihan Selesai!\nSebanyak ${deletedCount} file sampah usang telah dihapus permanen dari Cloud Storage.`);
+                } catch (e) {
+                    console.error("Cleanup Storage Error:", e);
+                    alert("Terjadi kesalahan saat membersihkan: " + e.message);
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = originalText;
@@ -2769,9 +2829,18 @@
                         let tugasHtml = '';
                         
                         if (item.tugas_kelas && item.tugas_kelas.length > 0) {
-                            tugasHtml = '<div class="mt-3 pt-3 border-t border-slate-700/50 space-y-1.5">';
+                            tugasHtml = '<div class="mt-3 pt-3 border-t border-slate-700/50 space-y-2">';
                             item.tugas_kelas.forEach(t => {
-                                tugasHtml += `<p class="text-[11px] text-slate-300"><span class="text-indigo-400 font-bold">[Kls ${t.kelas} / Jam ${t.jam}]</span> ${t.instruksi}</p>`;
+                                let lampiranBtn = '';
+                                if (t.fileUrl) {
+                                    lampiranBtn = `<a href="${t.fileUrl}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded hover:bg-indigo-500 hover:text-white transition-colors border border-indigo-500/30 w-max"><i class="ph ph-download-simple text-sm"></i> Unduh Lampiran Tugas</a>`;
+                                }
+                                
+                                tugasHtml += `
+                                <div class="flex flex-col">
+                                    <p class="text-[11px] text-slate-300 leading-snug"><span class="text-indigo-400 font-bold">[Kls ${t.kelas} / Jam ${t.jam}]</span> ${t.instruksi}</p>
+                                    ${lampiranBtn}
+                                </div>`;
                             });
                             tugasHtml += '</div>';
                         } else {
