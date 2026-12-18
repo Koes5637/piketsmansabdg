@@ -292,6 +292,8 @@
 						<button onclick="picketApp.exportWordIndividu()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-xl font-bold transition flex items-center gap-2" title="Cetak Word F4"><i class="ph ph-file-doc text-xl"></i> Cetak Word</button>
                 </div>
 
+                <div id="report-pka-bar" class="shrink-0"></div>
+
                 <div id="report-area-individu" class="flex-1 overflow-y-auto space-y-4 custom-scrollbar">
                     <div class="flex gap-4 items-end bg-slate-900/30 p-4 rounded-2xl border border-slate-700">
                         <div class="flex-1">
@@ -393,6 +395,8 @@
 						</button>
 					</div>
 				</div>
+
+                <div id="guru-pka-bar" class="shrink-0"></div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pb-10">
                     <div class="bg-slate-900/50 p-6 rounded-3xl border border-slate-700 shadow-lg">
@@ -517,8 +521,8 @@
     </div>
 
     <div id="modal-settings" class="hidden fixed inset-0 z-[100] modal-overlay flex items-center justify-center p-4">
-        <div class="bg-white text-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-8">
-            <div class="flex justify-between items-center mb-6">
+        <div class="bg-white text-slate-800 rounded-3xl shadow-2xl w-full max-w-md p-6 sm:p-8 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex justify-between items-center mb-5">
                 <h3 class="text-xl font-bold text-indigo-900">Pengaturan Piket</h3>
                 <button onclick="picketApp.toggleModal('modal-settings', false)" class="text-slate-400 hover:text-red-500"><i class="ph ph-x text-2xl"></i></button>
             </div>
@@ -527,40 +531,33 @@
                     <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Batas Jam Masuk (WIB)</label>
                     <input type="time" id="setting-late-time" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-2xl text-xl font-mono text-center">
                 </div>
-				<label class="block text-[10px] font-bold text-slate-500 uppercase mb-1 mt-4">Nama Instansi / Sekolah</label>
-                <input type="text" id="setting-sekolah-nama" placeholder="Contoh: SMA Negeri 1 Bandung" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-sm mb-4 outline-none focus:border-indigo-500">
-                <div class="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Kepala Sekolah</label>
-                        <input type="text" id="setting-kepsek-nama" placeholder="Nama Kepsek" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-sm mb-2 outline-none focus:border-indigo-500">
-                        <input type="text" id="setting-kepsek-nip" placeholder="NIP Kepsek" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-500">
-                    </div>
-                    <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Petugas Piket</label>
-                        <input type="text" id="setting-piket-nama" placeholder="Nama Petugas" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-sm mb-2 outline-none focus:border-indigo-500">
-                        <input type="text" id="setting-piket-nip" placeholder="NIP Petugas" class="w-full p-2 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-500">
+
+                <!-- Ringkasan Otomatis dari PKA (Kop Surat, Kota, & Kepala Sekolah) -->
+                <div id="settings-pka-summary"></div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Petugas Piket (Penandatangan Laporan)</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="setting-piket-nama" placeholder="Nama Petugas" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-500">
+                        <input type="text" id="setting-piket-nip" placeholder="NIP Petugas (opsional)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm outline-none focus:border-indigo-500">
                     </div>
                 </div>
-                
-                <!-- TAMBAHAN: UBAH PASSWORD PIKET -->
-                <div class="mb-4 pt-4 border-t border-slate-100">
+
+                <!-- UBAH PASSWORD PIKET -->
+                <div class="pt-4 border-t border-slate-100">
                     <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ubah Password Piket (Login Aplikasi Ini)</label>
                     <input type="password" id="setting-piket-password" placeholder="••••••••" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono tracking-widest text-center outline-none focus:border-indigo-500">
                     <p class="text-[10px] text-slate-400 mt-1">*Jika diubah, beritahukan ke Admin Sekolah.</p>
                 </div>
 
-                <button onclick="picketApp.saveSettings()" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-indigo-100">Simpan Konfigurasi</button>
-                
+                <button onclick="picketApp.saveSettings()" class="w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition">Simpan Konfigurasi</button>
+
                 <div class="pt-4 border-t border-slate-100 mt-4">
                     <label class="block text-xs font-bold text-slate-400 uppercase mb-2">Pemeliharaan Penyimpanan</label>
                     <button onclick="picketApp.cleanOldEvidence()" class="w-full py-3 bg-red-50 text-red-600 font-bold rounded-xl border border-red-100 hover:bg-red-100 transition text-sm flex items-center justify-center gap-2">
-                        <i class="ph ph-trash"></i> Hapus Bukti Izin (>30 Hari)
+                        <i class="ph ph-trash"></i> Hapus Bukti Izin (&gt;30 Hari)
                     </button>
                     <p class="text-[10px] text-slate-400 mt-2 text-center">Hanya menghapus gambar. Histori kehadiran tetap aman.</p>
-					<button onclick="picketApp.cleanOldStorageFiles()" class="w-full mt-3 py-3 bg-orange-50 text-orange-600 font-bold rounded-xl border border-orange-100 hover:bg-orange-100 transition text-sm flex items-center justify-center gap-2">
-                        <i class="ph ph-broom"></i> Bersihkan File Sampah Tugas (>30 Hari)
-                    </button>
-                    <p class="text-[10px] text-slate-400 mt-2 text-center">Otomatis mencari dan menghapus file PDF/Foto tugas (Inval maupun SAKTI) yang sudah usang.</p>
                 </div>
             </div>
         </div>
@@ -569,9 +566,7 @@
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
         import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, query, orderBy } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-        // TAMBAHAN: Impor Storage dan fungsi List/Delete
-        import { getStorage, ref as sRef, listAll, deleteObject } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js';
+        import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, where } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
         // CONFIG BUKU INDUK SUPER ADMIN PUSAT
         const masterConfig = {
@@ -591,7 +586,6 @@
         let app = null;
         let auth = null;
         let db = null;
-        let storage = null; // TAMBAHAN Storage
 
         const APP_ID = 'presensi-sekolah-terintegrasi'; 
         const PATH_CONFIG = `artifacts/${APP_ID}/public/data/config`;
@@ -655,13 +649,22 @@
                 this.statsDataCache = null;
                 this.currentStats = null;
 
+                // State sumber otomatis PKA & cache logo kop surat Word
+                this.profilSekolah = {};
+                this.masterSchoolInfo = {};
+                this.legacySettings = {};
+                this._kopLogoCache = {};
+
                 // this.initAuth() dihapus karena login sekarang manual dengan Kode Sekolah
             }
             // Fungsi initAuth() lama telah dibuang.
 
             async initSystem() {
                 if (!this.user) return;
-                await this.fetchSettings();
+                await Promise.all([
+                    this.fetchSettings(),
+                    this.loadPkaData()
+                ]);
                 await this.fetchTeachers(); // MENARIK DATA GURU
                 await this.fetchPiketSchedule(); // MENARIK JADWAL PIKET
                 await this.fetchStudents();
@@ -698,7 +701,6 @@
                     app = initializeApp(schoolData.config, "AppSekolah");
                     auth = getAuth(app);
                     db = getFirestore(app);
-                    storage = getStorage(app); // Tambahkan baris ini
                     await signInAnonymously(auth);
                     this.user = auth.currentUser;
 
@@ -740,19 +742,16 @@
                 if (!this.user) return;
                 try {
                     const snap = await getDoc(doc(db, 'sekolah_settings', 'settings'));
-                    if(snap.exists()) {
-                        const data = snap.data();
+                    if (snap.exists()) {
+                        const data = snap.data() || {};
+                        this.legacySettings = data;
                         this.lateThreshold = data.lateThreshold || "07:00";
                         document.getElementById('setting-late-time').value = this.lateThreshold;
-                        
-                        // Tambahan Tahap 2: Menampilkan data tanda tangan jika sudah ada
-						if(data.namaSekolah) document.getElementById('setting-sekolah-nama').value = data.namaSekolah;
-                        if(data.kepsekNama) document.getElementById('setting-kepsek-nama').value = data.kepsekNama;
-                        if(data.kepsekNip) document.getElementById('setting-kepsek-nip').value = data.kepsekNip;
-                        if(data.piketNama) document.getElementById('setting-piket-nama').value = data.piketNama;
-                        if(data.piketNip) document.getElementById('setting-piket-nip').value = data.piketNip;
-						if(data.passwordPiket) document.getElementById('setting-piket-password').value = data.passwordPiket;
+                        if (data.piketNama) document.getElementById('setting-piket-nama').value = data.piketNama;
+                        if (data.piketNip) document.getElementById('setting-piket-nip').value = data.piketNip;
+                        if (data.passwordPiket) document.getElementById('setting-piket-password').value = data.passwordPiket;
                     }
+                    this.updatePkaSummaryUI();
                 } catch(e) { console.error("Fetch Settings Error:", e); }
             }
 
@@ -1602,58 +1601,6 @@
                     btn.innerHTML = originalText;
                 }
             }
-			
-			async cleanOldStorageFiles() {
-                if (!this.user || !confirm("Yakin ingin memindai dan menghapus SEMUA file lampiran tugas (Inval & SAKTI) yang berumur lebih dari 30 hari? Tindakan ini permanen.")) return;
-                
-                const btn = event.currentTarget;
-                const originalText = btn.innerHTML;
-                btn.disabled = true;
-                btn.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Memindai file...';
-
-                try {
-                    // Batas waktu 30 hari yang lalu dalam satuan milidetik
-                    const thirtyDaysAgoMs = Date.now() - (30 * 24 * 60 * 60 * 1000);
-                    let deletedCount = 0;
-
-                    // Fungsi pembantu untuk memindai dan menghapus isi folder
-                    const scanAndDeleteFolder = async (folderName) => {
-                        const folderRef = sRef(storage, folderName);
-                        try {
-                            const res = await listAll(folderRef);
-                            const deletePromises = [];
-                            
-                            res.items.forEach((itemRef) => {
-                                // Nama file kita selalu diawali timestamp: "1790576348040_namafile.pdf"
-                                const parts = itemRef.name.split('_');
-                                if (parts.length > 0) {
-                                    const timestamp = parseInt(parts[0]);
-                                    if (!isNaN(timestamp) && timestamp < thirtyDaysAgoMs) {
-                                        deletePromises.push(deleteObject(itemRef));
-                                        deletedCount++;
-                                    }
-                                }
-                            });
-                            await Promise.all(deletePromises);
-                        } catch (e) {
-                            console.log(`Folder ${folderName} kosong atau tidak ditemukan.`);
-                        }
-                    };
-
-                    // Pindai 3 folder sampah utama sekaligus (Inval, SAKTI Guru, SAKTI Siswa)
-                    await scanAndDeleteFolder('lampiran_tugas_inval');
-                    await scanAndDeleteFolder('lampiran_tugas');
-                    await scanAndDeleteFolder('jawaban_siswa');
-
-                    alert(`Pembersihan Selesai!\nSebanyak ${deletedCount} file sampah usang telah dihapus permanen dari Cloud Storage.`);
-                } catch (e) {
-                    console.error("Cleanup Storage Error:", e);
-                    alert("Terjadi kesalahan saat membersihkan: " + e.message);
-                } finally {
-                    btn.disabled = false;
-                    btn.innerHTML = originalText;
-                }
-            }
 
             // --- REPORT (Diperbarui dengan Filter Tanggal & Komparasi) ---
             
@@ -2210,36 +2157,564 @@
             async saveSettings() {
                 if (!this.user) return;
                 const time = document.getElementById('setting-late-time').value;
-                
-                // Tambahan Tahap 2: Mengambil nilai tanda tangan
-                const nSekolah = document.getElementById('setting-sekolah-nama').value;
-                const kNama = document.getElementById('setting-kepsek-nama').value;
-                const kNip = document.getElementById('setting-kepsek-nip').value;
-                const pNama = document.getElementById('setting-piket-nama').value;
-                const pNip = document.getElementById('setting-piket-nip').value;
-                // TAMBAHAN TAHAP 5: AMBIL NILAI PASSWORD
+                const pNama = document.getElementById('setting-piket-nama').value.trim();
+                const pNip = document.getElementById('setting-piket-nip').value.trim();
                 const passPiket = document.getElementById('setting-piket-password').value || "piket123";
 
                 try {
-                    await setDoc(doc(db, 'sekolah_settings', 'settings'), { 
+                    // namaSekolah, kop surat, kota, dan Kepsek dikelola terpusat di PKA
+                    await setDoc(doc(db, 'sekolah_settings', 'settings'), {
                         lateThreshold: time,
-                        namaSekolah: nSekolah,
-                        kepsekNama: kNama,
-                        kepsekNip: kNip,
                         piketNama: pNama,
                         piketNip: pNip,
-                        passwordPiket: passPiket // SIMPAN PASSWORD
+                        passwordPiket: passPiket
                     }, { merge: true });
                     this.lateThreshold = time;
+                    this.legacySettings = {
+                        ...this.legacySettings,
+                        lateThreshold: time,
+                        piketNama: pNama,
+                        piketNip: pNip,
+                        passwordPiket: passPiket
+                    };
                     this.toggleModal('modal-settings', false);
-                    alert("Pengaturan & Tanda Tangan Berhasil Disimpan!");
-                } catch(e) { console.error(e); }
+                    alert("Pengaturan Piket Berhasil Disimpan!");
+                } catch(e) {
+                    console.error(e);
+                    alert("Gagal menyimpan pengaturan: " + e.message);
+                }
             }
-            openSettings() { this.toggleModal('modal-settings', true); }
-			// ============================================================================
-            // MULAI TAMBAHAN TAHAP 3: MESIN PEMBUAT WORD (UKURAN F4 / FOLIO)
+
+            openSettings() {
+                this.updatePkaSummaryUI();
+                this.toggleModal('modal-settings', true);
+            }
+
             // ============================================================================
-            
+            // INTEGRASI OTOMATIS PKA & MESIN KOP SURAT WORD (.DOCX F4)
+            // ============================================================================
+
+            escHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            async loadPkaData() {
+                if (!db) return;
+                try {
+                    const [profilSnap, masterSnap] = await Promise.all([
+                        getDoc(doc(db, 'sekolah_settings', 'profil_sekolah')).catch(() => null),
+                        getDoc(doc(db, 'sekolah_settings', 'master_data')).catch(() => null)
+                    ]);
+                    if (profilSnap) {
+                        this.profilSekolah = profilSnap.exists() ? (profilSnap.data() || {}) : {};
+                    }
+                    if (masterSnap && masterSnap.exists()) {
+                        this.masterSchoolInfo = masterSnap.data() || {};
+                    }
+                } catch (e) {
+                    console.warn("Gagal memuat data PKA:", e);
+                }
+                this.updatePkaSummaryUI();
+            }
+
+            async refreshPkaData(btnEl) {
+                const origHtml = btnEl ? btnEl.innerHTML : '';
+                if (btnEl) {
+                    btnEl.disabled = true;
+                    btnEl.innerHTML = '<i class="ph ph-spinner animate-spin"></i> Memuat...';
+                }
+                try {
+                    this._kopLogoCache = {};
+                    await this.loadPkaData();
+                } catch (e) {
+                    console.error(e);
+                    alert("Gagal menyegarkan data PKA: " + e.message);
+                } finally {
+                    if (btnEl) {
+                        btnEl.disabled = false;
+                        btnEl.innerHTML = origHtml;
+                    }
+                }
+            }
+
+            getPkaEffectiveMeta() {
+                const p = this.profilSekolah || {};
+                const ms = this.masterSchoolInfo || {};
+                const lg = this.legacySettings || {};
+
+                const parseNumPx = (val, fallbackPx = 82) => {
+                    if (val === undefined || val === null || String(val).trim() === '') return fallbackPx;
+                    const n = parseFloat(String(val));
+                    return (Number.isFinite(n) && n > 0) ? Math.round(n) : fallbackPx;
+                };
+
+                return {
+                    instansi: String(p.instansi || '').trim(),
+                    namaSekolah: String(p.namaSekolah || ms.namaSekolah || lg.namaSekolah || 'SEKOLAH').trim(),
+                    alamatSekolah: String(p.alamatSekolah || ms.alamatSekolah || '').trim(),
+                    fontFamily: String(p.fontFamily || 'Arial').split(',')[0].replace(/['"<>]/g, '').trim() || 'Arial',
+                    sizeInstansi: p.sizeInstansi,
+                    sizeSekolah: p.sizeSekolah,
+                    sizeAlamat: p.sizeAlamat,
+                    boldInstansi: p.boldInstansi !== false,
+                    boldSekolah: p.boldSekolah !== false,
+                    boldAlamat: p.boldAlamat === true,
+                    logoSize: parseNumPx(p.logoSize, 82),
+                    lineHeight: String(p.lineHeight || '1.2').trim() || '1.2',
+                    garisKop: String(p.garisKop || 'tebal-tipis').trim().toLowerCase(),
+                    autoUnderline: Boolean(p.autoUnderline),
+                    logoKiri: String(p.logoKiri || '').trim(),
+                    logoKanan: String(p.logoKanan || '').trim(),
+                    kota: String(p.kota || ms.kota || '').trim(),
+                    kepsek: String(p.kepsek || ms.kepalaSekolah || lg.kepsekNama || '').trim(),
+                    nipKepsek: String(p.nipKepsek || ms.nipKepsek || lg.kepsekNip || '').trim(),
+                    hasProfilDoc: Boolean(p.namaSekolah || p.instansi || p.alamatSekolah || p.logoKiri || p.logoKanan)
+                };
+            }
+
+            updatePkaSummaryUI() {
+                const m = this.getPkaEffectiveMeta();
+                const logoLabel = (m.logoKiri && m.logoKanan)
+                    ? 'Logo Kiri &amp; Kanan'
+                    : (m.logoKiri ? 'Logo Kiri saja' : (m.logoKanan ? 'Logo Kanan saja' : 'Belum ada logo'));
+
+                const warnHtml = !m.hasProfilDoc
+                    ? `<div class="mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[10px] text-amber-700">
+                            <i class="ph ph-warning mr-1"></i> Dokumen <b>profil_sekolah</b> belum dilengkapi di PKA. Lengkapi dulu di Pusat Kendali Akademik agar kop surat tampil penuh.
+                       </div>`
+                    : '';
+
+                const settingsBox = document.getElementById('settings-pka-summary');
+                if (settingsBox) {
+                    settingsBox.innerHTML = `
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-2xl space-y-1.5 text-[11px] text-slate-700">
+                            <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
+                                <span class="font-bold text-slate-800 uppercase tracking-wide text-[10px] flex items-center gap-1">
+                                    <i class="ph ph-link text-emerald-600 text-sm"></i> Sumber Otomatis PKA
+                                </span>
+                                <button type="button" onclick="picketApp.refreshPkaData(this)" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-[10px] font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1">
+                                    <i class="ph ph-arrows-clockwise"></i> Segarkan
+                                </button>
+                            </div>
+                            <div><span class="text-slate-400">Sekolah:</span> <b>${this.escHtml(m.namaSekolah)}</b></div>
+                            ${m.instansi ? `<div><span class="text-slate-400">Instansi:</span> ${this.escHtml(m.instansi)}</div>` : ''}
+                            <div><span class="text-slate-400">Format Kop:</span> ${this.escHtml(m.fontFamily)} &bull; Garis <b>${this.escHtml(m.garisKop)}</b> &bull; ${logoLabel}</div>
+                            <div><span class="text-slate-400">Kota:</span> ${m.kota ? this.escHtml(m.kota) : '<span class="italic text-slate-400">Belum diatur</span>'}</div>
+                            <div><span class="text-slate-400">Kepala Sekolah:</span> ${m.kepsek ? `<b>${this.escHtml(m.kepsek)}</b>` : '<span class="italic text-slate-400">Belum diatur</span>'}${m.nipKepsek ? ` <span class="text-slate-500">(NIP. ${this.escHtml(m.nipKepsek)})</span>` : ''}</div>
+                            ${warnHtml}
+                        </div>
+                    `;
+                }
+
+                const barHtml = `
+                    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl border ${m.hasProfilDoc ? 'bg-emerald-950/30 border-emerald-700/40' : 'bg-amber-950/30 border-amber-700/40'} text-[11px] text-slate-300">
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <span class="font-bold ${m.hasProfilDoc ? 'text-emerald-400' : 'text-amber-400'} flex items-center gap-1">
+                                <i class="ph ${m.hasProfilDoc ? 'ph-check-circle' : 'ph-warning'} text-sm"></i>
+                                ${m.hasProfilDoc ? 'Kop &amp; TTD PKA Aktif:' : 'PKA Belum Lengkap:'}
+                            </span>
+                            <span class="font-semibold text-white">${this.escHtml(m.namaSekolah)}</span>
+                            <span class="text-slate-500">&bull;</span>
+                            <span>${logoLabel}</span>
+                            <span class="text-slate-500">&bull;</span>
+                            <span>Kepsek: <b>${this.escHtml(m.kepsek || '-')}</b></span>
+                        </div>
+                        <button type="button" onclick="picketApp.refreshPkaData(this)" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-[10px] font-bold text-slate-200 transition flex items-center gap-1">
+                            <i class="ph ph-arrows-clockwise"></i> Segarkan PKA
+                        </button>
+                    </div>
+                `;
+
+                const repBar = document.getElementById('report-pka-bar');
+                const guruBar = document.getElementById('guru-pka-bar');
+                if (repBar) repBar.innerHTML = barHtml;
+                if (guruBar) guruBar.innerHTML = barHtml;
+            }
+
+            parseFontSizeHalfPt(val, fallbackPt) {
+                if (val === undefined || val === null || String(val).trim() === '') {
+                    return Math.round(fallbackPt * 2);
+                }
+                const s = String(val).trim().toLowerCase();
+                const num = parseFloat(s);
+                if (!Number.isFinite(num) || num <= 0) return Math.round(fallbackPt * 2);
+                const pt = s.endsWith('px') ? num * 0.75 : num;
+                return Math.round(pt * 2);
+            }
+
+            parseLineSpacingTwips(val, fallback = 1.2) {
+                const n = parseFloat(String(val || fallback));
+                const factor = (Number.isFinite(n) && n > 0) ? n : fallback;
+                return Math.round(factor * 240);
+            }
+
+            dataUrlToUint8Array(dataUrl) {
+                const match = String(dataUrl || '').match(/^data:([^;]+);base64,(.+)$/i);
+                if (!match) return null;
+                const mime = match[1].toLowerCase();
+                const binStr = atob(match[2].replace(/\s+/g, ''));
+                const bytes = new Uint8Array(binStr.length);
+                for (let i = 0; i < binStr.length; i++) {
+                    bytes[i] = binStr.charCodeAt(i);
+                }
+                return { mime, bytes };
+            }
+
+            loadHtmlImage(src, useCors = false) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    if (useCors) img.crossOrigin = 'anonymous';
+                    img.onload = () => resolve(img);
+                    img.onerror = (err) => reject(err);
+                    img.src = src;
+                });
+            }
+
+            imageToPngAsset(img) {
+                const w = img.naturalWidth || img.width || 128;
+                const h = img.naturalHeight || img.height || 128;
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                const pngData = this.dataUrlToUint8Array(canvas.toDataURL('image/png'));
+                return pngData ? { bytes: pngData.bytes, natW: w, natH: h } : null;
+            }
+
+            async fetchSingleLogoAsset(src, targetSizePx) {
+                if (!src) return null;
+                try {
+                    let cached = this._kopLogoCache[src];
+                    if (!cached) {
+                        if (src.startsWith('data:')) {
+                            const parsed = this.dataUrlToUint8Array(src);
+                            if (!parsed) return null;
+                            const img = await this.loadHtmlImage(src, false);
+                            if (parsed.mime === 'image/png') {
+                                cached = {
+                                    bytes: parsed.bytes,
+                                    natW: img.naturalWidth || img.width || 128,
+                                    natH: img.naturalHeight || img.height || 128
+                                };
+                            } else {
+                                cached = this.imageToPngAsset(img);
+                            }
+                        } else {
+                            try {
+                                const res = await fetch(src);
+                                if (!res.ok) throw new Error('HTTP ' + res.status);
+                                const blob = await res.blob();
+                                const objUrl = URL.createObjectURL(blob);
+                                try {
+                                    const img = await this.loadHtmlImage(objUrl, false);
+                                    if (blob.type === 'image/png') {
+                                        cached = {
+                                            bytes: new Uint8Array(await blob.arrayBuffer()),
+                                            natW: img.naturalWidth || img.width || 128,
+                                            natH: img.naturalHeight || img.height || 128
+                                        };
+                                    } else {
+                                        cached = this.imageToPngAsset(img);
+                                    }
+                                } finally {
+                                    URL.revokeObjectURL(objUrl);
+                                }
+                            } catch (fetchErr) {
+                                const img = await this.loadHtmlImage(src, true);
+                                cached = this.imageToPngAsset(img);
+                            }
+                        }
+                        if (cached) this._kopLogoCache[src] = cached;
+                    }
+                    if (!cached) return null;
+
+                    const ratio = (cached.natW && cached.natH) ? (cached.natW / cached.natH) : 1;
+                    let height = targetSizePx;
+                    let width = Math.round(targetSizePx * ratio);
+                    const maxW = Math.round(targetSizePx * 1.45);
+                    if (width > maxW) {
+                        width = maxW;
+                        height = Math.round(maxW / ratio);
+                    }
+                    return { bytes: cached.bytes, width, height };
+                } catch (e) {
+                    console.warn("Gagal menyiapkan logo kop surat Word:", e);
+                    return null;
+                }
+            }
+
+            async prepareKopLogoAssets() {
+                const m = this.getPkaEffectiveMeta();
+                const [left, right] = await Promise.all([
+                    this.fetchSingleLogoAsset(m.logoKiri, m.logoSize),
+                    this.fetchSingleLogoAsset(m.logoKanan, m.logoSize)
+                ]);
+                return { left, right };
+            }
+
+            buildAlamatDocxParagraphs(alamatStr, autoUnderline, runStyle, lineSpacingTwips) {
+                const { Paragraph, TextRun, AlignmentType } = docx;
+                const uType = (docx.UnderlineType && docx.UnderlineType.SINGLE) ? docx.UnderlineType.SINGLE : 'single';
+                const lines = String(alamatStr || '').split(/\r?\n/);
+                const pattern = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|(?:https?:\/\/|www\.)[^\s<,;)"']+|\b[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.(?:sch\.id|ac\.id|go\.id|co\.id|or\.id|web\.id|my\.id|id|com|net|org|edu)(?:\/[^\s<,;)"']*)?)/gi;
+
+                return lines.map(line => {
+                    const runs = [];
+                    if (!autoUnderline) {
+                        runs.push(new TextRun({ text: line, ...runStyle }));
+                    } else {
+                        let lastIdx = 0;
+                        pattern.lastIndex = 0;
+                        let match;
+                        while ((match = pattern.exec(line)) !== null) {
+                            if (match.index > lastIdx) {
+                                runs.push(new TextRun({ text: line.slice(lastIdx, match.index), ...runStyle }));
+                            }
+                            const rawMatch = match[0];
+                            const tailM = rawMatch.match(/^(.+?)([.,:!?]+)?$/);
+                            const core = tailM ? tailM[1] : rawMatch;
+                            const tail = (tailM && tailM[2]) ? tailM[2] : '';
+                            runs.push(new TextRun({
+                                text: core,
+                                ...runStyle,
+                                underline: { type: uType }
+                            }));
+                            if (tail) {
+                                runs.push(new TextRun({ text: tail, ...runStyle }));
+                            }
+                            lastIdx = pattern.lastIndex;
+                        }
+                        if (lastIdx < line.length) {
+                            runs.push(new TextRun({ text: line.slice(lastIdx), ...runStyle }));
+                        }
+                        if (runs.length === 0) {
+                            runs.push(new TextRun({ text: '', ...runStyle }));
+                        }
+                    }
+
+                    return new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: { before: 0, after: 0, line: lineSpacingTwips },
+                        children: runs
+                    });
+                });
+            }
+
+            buildKopSuratDocxFromAssets(logoAssets) {
+                const { Table, TableRow, TableCell, Paragraph, TextRun, ImageRun, WidthType, AlignmentType, BorderStyle, VerticalAlign } = docx;
+                const m = this.getPkaEffectiveMeta();
+                const CONTENT_WIDTH_TWIPS = 9360; // Lebar konten F4 (12240 - 2*1440)
+                const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
+                const noCellBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
+                const noTableBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder };
+                const fixedLayout = (docx.TableLayoutType && docx.TableLayoutType.FIXED) ? { layout: docx.TableLayoutType.FIXED } : {};
+
+                const lineSpacingTwips = this.parseLineSpacingTwips(m.lineHeight, 1.2);
+                const font = m.fontFamily;
+                const szInstansi = this.parseFontSizeHalfPt(m.sizeInstansi, 10.5);
+                const szSekolah = this.parseFontSizeHalfPt(m.sizeSekolah, 12.5);
+                const szAlamat = this.parseFontSizeHalfPt(m.sizeAlamat, 8.5);
+
+                const textParagraphs = [];
+
+                // 1. Pecah Baris 1 Kop (Instansi) per karakter Enter (\r?\n)
+                if (m.instansi) {
+                    const instansiLines = m.instansi.toUpperCase().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                    instansiLines.forEach(line => {
+                        textParagraphs.push(new Paragraph({
+                            alignment: AlignmentType.CENTER,
+                            spacing: { before: 0, after: 0, line: lineSpacingTwips },
+                            children: [new TextRun({ text: line, font, size: szInstansi, bold: m.boldInstansi })]
+                        }));
+                    });
+                }
+
+                // 2. Pecah Baris 2 Kop (Nama Sekolah) per karakter Enter (\r?\n)
+                const sekolahLines = m.namaSekolah.toUpperCase().split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                sekolahLines.forEach((line, idx) => {
+                    textParagraphs.push(new Paragraph({
+                        alignment: AlignmentType.CENTER,
+                        spacing: {
+                            before: idx === 0 ? 20 : 0,
+                            after: idx === sekolahLines.length - 1 ? 20 : 0,
+                            line: lineSpacingTwips
+                        },
+                        children: [new TextRun({ text: line, font, size: szSekolah, bold: m.boldSekolah })]
+                    }));
+                });
+
+                // 3. Baris 3 Kop (Alamat, website, email)
+                if (m.alamatSekolah) {
+                    textParagraphs.push(...this.buildAlamatDocxParagraphs(
+                        m.alamatSekolah,
+                        m.autoUnderline,
+                        { font, size: szAlamat, bold: m.boldAlamat },
+                        lineSpacingTwips
+                    ));
+                }
+
+                const hasLeft = Boolean(logoAssets && logoAssets.left);
+                const hasRight = Boolean(logoAssets && logoAssets.right);
+
+                const makeLogoCell = (asset, cellWidth, align) => new TableCell({
+                    width: { size: cellWidth, type: WidthType.DXA },
+                    borders: noCellBorders,
+                    verticalAlign: VerticalAlign.CENTER,
+                    margins: { top: 0, bottom: 0, left: 0, right: 0 },
+                    children: [
+                        new Paragraph({
+                            alignment: align,
+                            spacing: { before: 0, after: 0 },
+                            children: asset
+                                ? [new ImageRun({ data: asset.bytes, transformation: { width: asset.width, height: asset.height } })]
+                                : []
+                        })
+                    ]
+                });
+
+                let kopTable;
+                if (hasLeft && hasRight) {
+                    // Kedua logo aktif: 3 kolom simetris, logo kiri rapat kiri & logo kanan rapat kanan
+                    const maxLogoW = Math.max(logoAssets.left.width, logoAssets.right.width);
+                    const sideW = Math.min(2400, Math.round(maxLogoW * 15) + 120);
+                    const centerW = CONTENT_WIDTH_TWIPS - (2 * sideW);
+                    kopTable = new Table({
+                        width: { size: CONTENT_WIDTH_TWIPS, type: WidthType.DXA },
+                        columnWidths: [sideW, centerW, sideW],
+                        borders: noTableBorders,
+                        ...fixedLayout,
+                        rows: [
+                            new TableRow({
+                                cantSplit: true,
+                                children: [
+                                    makeLogoCell(logoAssets.left, sideW, AlignmentType.LEFT),
+                                    new TableCell({
+                                        width: { size: centerW, type: WidthType.DXA },
+                                        borders: noCellBorders,
+                                        verticalAlign: VerticalAlign.CENTER,
+                                        margins: { top: 0, bottom: 0, left: 80, right: 80 },
+                                        children: textParagraphs
+                                    }),
+                                    makeLogoCell(logoAssets.right, sideW, AlignmentType.RIGHT)
+                                ]
+                            })
+                        ]
+                    });
+                } else if (hasLeft) {
+                    // Hanya logo kiri: 2 kolom seperti pratinjau PKA
+                    const leftW = Math.min(2600, Math.round(logoAssets.left.width * 15) + 120);
+                    const centerW = CONTENT_WIDTH_TWIPS - leftW;
+                    kopTable = new Table({
+                        width: { size: CONTENT_WIDTH_TWIPS, type: WidthType.DXA },
+                        columnWidths: [leftW, centerW],
+                        borders: noTableBorders,
+                        ...fixedLayout,
+                        rows: [
+                            new TableRow({
+                                cantSplit: true,
+                                children: [
+                                    makeLogoCell(logoAssets.left, leftW, AlignmentType.LEFT),
+                                    new TableCell({
+                                        width: { size: centerW, type: WidthType.DXA },
+                                        borders: noCellBorders,
+                                        verticalAlign: VerticalAlign.CENTER,
+                                        margins: { top: 0, bottom: 0, left: 80, right: 0 },
+                                        children: textParagraphs
+                                    })
+                                ]
+                            })
+                        ]
+                    });
+                } else if (hasRight) {
+                    // Hanya logo kanan: 2 kolom cermin
+                    const rightW = Math.min(2600, Math.round(logoAssets.right.width * 15) + 120);
+                    const centerW = CONTENT_WIDTH_TWIPS - rightW;
+                    kopTable = new Table({
+                        width: { size: CONTENT_WIDTH_TWIPS, type: WidthType.DXA },
+                        columnWidths: [centerW, rightW],
+                        borders: noTableBorders,
+                        ...fixedLayout,
+                        rows: [
+                            new TableRow({
+                                cantSplit: true,
+                                children: [
+                                    new TableCell({
+                                        width: { size: centerW, type: WidthType.DXA },
+                                        borders: noCellBorders,
+                                        verticalAlign: VerticalAlign.CENTER,
+                                        margins: { top: 0, bottom: 0, left: 0, right: 80 },
+                                        children: textParagraphs
+                                    }),
+                                    makeLogoCell(logoAssets.right, rightW, AlignmentType.RIGHT)
+                                ]
+                            })
+                        ]
+                    });
+                } else {
+                    // Tanpa logo: 1 kolom penuh
+                    kopTable = new Table({
+                        width: { size: CONTENT_WIDTH_TWIPS, type: WidthType.DXA },
+                        columnWidths: [CONTENT_WIDTH_TWIPS],
+                        borders: noTableBorders,
+                        ...fixedLayout,
+                        rows: [
+                            new TableRow({
+                                cantSplit: true,
+                                children: [
+                                    new TableCell({
+                                        width: { size: CONTENT_WIDTH_TWIPS, type: WidthType.DXA },
+                                        borders: noCellBorders,
+                                        verticalAlign: VerticalAlign.CENTER,
+                                        margins: { top: 0, bottom: 0, left: 40, right: 40 },
+                                        children: textParagraphs
+                                    })
+                                ]
+                            })
+                        ]
+                    });
+                }
+
+                // Garis pemisah kop surat (1 Paragraph ber-border atas & bawah agar celah putih konsisten)
+                const elements = [kopTable];
+                if (m.garisKop === 'tunggal') {
+                    elements.push(new Paragraph({
+                        spacing: { before: 80, after: 180, line: 24, lineRule: "exact" },
+                        border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: "000000", space: 1 } },
+                        children: [new TextRun({ text: "\u00A0", size: 2 })]
+                    }));
+                } else if (m.garisKop === 'ganda') {
+                    elements.push(new Paragraph({
+                        spacing: { before: 80, after: 180, line: 24, lineRule: "exact" },
+                        border: { bottom: { style: BorderStyle.DOUBLE, size: 12, color: "000000", space: 1 } },
+                        children: [new TextRun({ text: "\u00A0", size: 2 })]
+                    }));
+                } else {
+                    // Default: tebal-tipis (2.5pt atas + celah putih ~2.5pt + 0.75pt bawah)
+                    elements.push(new Paragraph({
+                        spacing: { before: 80, after: 180, line: 30, lineRule: "exact" },
+                        border: {
+                            top: { style: BorderStyle.SINGLE, size: 20, color: "000000", space: 1 },
+                            bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000", space: 0 }
+                        },
+                        children: [new TextRun({ text: "\u00A0", size: 2 })]
+                    }));
+                }
+
+                return elements;
+            }
+
+            async buildKopSuratDocx() {
+                await this.loadPkaData();
+                const logoAssets = await this.prepareKopLogoAssets();
+                return this.buildKopSuratDocxFromAssets(logoAssets);
+            }
+
             // Fungsi Pembantu: Membuat Dokumen F4
             createF4Doc(childrenElements) {
                 const { Document } = docx;
@@ -2248,8 +2723,8 @@
                         properties: {
                             page: {
                                 // 12240 x 18720 Twips = Persis Kertas F4 (8.5 x 13 Inci)
-                                size: { width: 12240, height: 18720 }, 
-                                margin: { top: 1440, right: 1440, bottom: 1440, left: 1440 }
+                                size: { width: 12240, height: 18720 },
+                                margin: { top: 900, right: 1440, bottom: 1134, left: 1440 }
                             }
                         },
                         children: childrenElements
@@ -2257,52 +2732,73 @@
                 });
             }
 
-            // Fungsi Pembantu: Membuat Bagian Tanda Tangan Dinamis
+            // Fungsi Pembantu: Membuat Bagian Tanda Tangan Dinamis (Kepsek & Kota dari PKA)
             createSignatureBlock(customDate = null) {
                 const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType, AlignmentType, BorderStyle } = docx;
+                const uType = (docx.UnderlineType && docx.UnderlineType.SINGLE) ? docx.UnderlineType.SINGLE : 'single';
                 const noBorder = { style: BorderStyle.NONE, size: 0, color: "FFFFFF" };
                 const borderSet = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder };
+                const tableBorderSet = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder };
 
-                const kNama = document.getElementById('setting-kepsek-nama').value || "...........................";
-                const kNip = document.getElementById('setting-kepsek-nip').value || "...........................";
-                const pNama = document.getElementById('setting-piket-nama').value || "...........................";
-                const pNip = document.getElementById('setting-piket-nip').value || "...........................";
+                const m = this.getPkaEffectiveMeta();
+                const kNama = m.kepsek || "........................................";
+                const kNip = m.nipKepsek;
+                const pNama = (document.getElementById('setting-piket-nama')?.value || this.legacySettings.piketNama || "").trim() || "........................................";
+                const pNip = (document.getElementById('setting-piket-nip')?.value || this.legacySettings.piketNip || "").trim();
 
                 const targetDate = customDate ? customDate : new Date();
-                const dateStr = targetDate.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+                const dateStr = targetDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+                const tempatTanggal = m.kota ? `${m.kota}, ${dateStr}` : dateStr;
+
+                const makeCell = (children) => new TableCell({
+                    width: { size: 50, type: WidthType.PERCENTAGE },
+                    borders: borderSet,
+                    children
+                });
 
                 return new Table({
                     width: { size: 100, type: WidthType.PERCENTAGE },
-                    borders: borderSet,
+                    borders: tableBorderSet,
                     rows: [
                         new TableRow({
+                            cantSplit: true,
                             children: [
-                                new TableCell({ borders: borderSet, children: [new Paragraph("Mengetahui,")] }),
-                                new TableCell({ borders: borderSet, children: [new Paragraph({text: `Bandung, ${dateStr}`, alignment: AlignmentType.CENTER})] })
+                                makeCell([new Paragraph({ text: "Mengetahui,", alignment: AlignmentType.CENTER })]),
+                                makeCell([new Paragraph({ text: tempatTanggal, alignment: AlignmentType.CENTER })])
                             ]
                         }),
                         new TableRow({
+                            cantSplit: true,
                             children: [
-                                new TableCell({ borders: borderSet, children: [new Paragraph("Kepala Sekolah")] }),
-                                new TableCell({ borders: borderSet, children: [new Paragraph({text: "Petugas Piket", alignment: AlignmentType.CENTER})] })
+                                makeCell([new Paragraph({ text: "Kepala Sekolah", alignment: AlignmentType.CENTER })]),
+                                makeCell([new Paragraph({ text: "Petugas Piket", alignment: AlignmentType.CENTER })])
                             ]
                         }),
                         new TableRow({
+                            cantSplit: true,
                             children: [
-                                new TableCell({ borders: borderSet, children: [new Paragraph({text: "", spacing: {before: 800}})] }),
-                                new TableCell({ borders: borderSet, children: [new Paragraph({text: "", spacing: {before: 800}})] })
+                                makeCell([new Paragraph({ text: "", spacing: { before: 800 } })]),
+                                makeCell([new Paragraph({ text: "", spacing: { before: 800 } })])
                             ]
                         }),
                         new TableRow({
+                            cantSplit: true,
                             children: [
-                                new TableCell({ borders: borderSet, children: [new Paragraph({children: [new TextRun({text: kNama, bold: true})]})] }),
-                                new TableCell({ borders: borderSet, children: [new Paragraph({children: [new TextRun({text: pNama, bold: true})], alignment: AlignmentType.CENTER})] })
+                                makeCell([new Paragraph({
+                                    alignment: AlignmentType.CENTER,
+                                    children: [new TextRun({ text: kNama, bold: true, underline: { type: uType } })]
+                                })]),
+                                makeCell([new Paragraph({
+                                    alignment: AlignmentType.CENTER,
+                                    children: [new TextRun({ text: pNama, bold: true, underline: { type: uType } })]
+                                })])
                             ]
                         }),
                         new TableRow({
+                            cantSplit: true,
                             children: [
-                                new TableCell({ borders: borderSet, children: [new Paragraph(`NIP. ${kNip}`)] }),
-                                new TableCell({ borders: borderSet, children: [new Paragraph({text: `NIP. ${pNip}`, alignment: AlignmentType.CENTER})] })
+                                makeCell([new Paragraph({ text: kNip ? `NIP. ${kNip}` : "", alignment: AlignmentType.CENTER })]),
+                                makeCell([new Paragraph({ text: pNip ? `NIP. ${pNip}` : "", alignment: AlignmentType.CENTER })])
                             ]
                         })
                     ]
@@ -2312,17 +2808,18 @@
             // 1. Ekspor Laporan Individu
             async exportWordIndividu() {
                 const inputVal = document.getElementById('report-student-input').value;
-                const nis = inputVal.split(' | ')[0].trim(); 
+                const nis = inputVal.split(' | ')[0].trim();
                 if (!nis || !this.studentMap.has(nis)) return alert("Pilih siswa terlebih dahulu!");
-                
+
                 const s = this.studentMap.get(nis);
                 const data = await this.fetchReportData();
                 if (!data) return;
 
-                // Format Periode Tanggal (Lokal Indonesia)
-                const dStart = new Date(document.getElementById('report-start-date').value);
-                const dEnd = new Date(document.getElementById('report-end-date').value);
-                const formatTgl = (d) => d.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+                const startDate = document.getElementById('report-start-date').value;
+                const endDate = document.getElementById('report-end-date').value;
+                const dStart = new Date(startDate + 'T00:00:00');
+                const dEnd = new Date(endDate + 'T00:00:00');
+                const formatTgl = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
                 const periodeStr = `${formatTgl(dStart)} s/d ${formatTgl(dEnd)}`;
 
                 let hadir = 0, telat = 0, sakit = 0, izin = 0;
@@ -2333,124 +2830,128 @@
                 const thresholdMinutes = parseInt(thresholdParts[0]) * 60 + parseInt(thresholdParts[1]);
 
                 data.attendance.filter(a => a.nis === nis).forEach(a => {
-                    hadir++; // Dihitung hadir meskipun telat
-                    if (a.status === 'Terlambat') { 
-                        telat++; 
-                        if(a.timestamp) {
+                    hadir++;
+                    if (a.status === 'Terlambat') {
+                        telat++;
+                        if (a.timestamp) {
                             const d = new Date(a.timestamp.seconds * 1000);
                             let diff = (d.getHours() * 60 + d.getMinutes()) - thresholdMinutes;
-                            if(diff > 0) telatMenit += diff;
+                            if (diff > 0) telatMenit += diff;
                         }
                     }
-                    if (a.pelanggaran && a.pelanggaran !== "") pelanggaranList.push({tgl: a.id.split('_')[0], jenis: a.pelanggaran});
+                    if (a.pelanggaran && a.pelanggaran !== "") pelanggaranList.push({ tgl: a.id.split('_')[0], jenis: a.pelanggaran });
                 });
-                
+
                 data.izin.filter(i => i.nis === nis).forEach(i => {
                     if (i.tipe === 's') sakit++; else izin++;
-                    if (i.pelanggaran && i.pelanggaran !== "") pelanggaranList.push({tgl: i.id.split('_')[0], jenis: i.pelanggaran});
+                    if (i.pelanggaran && i.pelanggaran !== "") pelanggaranList.push({ tgl: i.id.split('_')[0], jenis: i.pelanggaran });
                 });
-				// TARIK DATA PELANGGARAN DARI WALI KELAS UNTUK CETAK WORD
-                const startDate = document.getElementById('report-start-date').value;
-                const endDate = document.getElementById('report-end-date').value;
+
                 try {
                     const pelanggaranSnap = await getDocs(query(collection(db, 'catatan_pelanggaran'), where('nis', '==', nis)));
-                    pelanggaranSnap.forEach(doc => {
-                        const p = doc.data();
+                    pelanggaranSnap.forEach(d => {
+                        const p = d.data();
                         if (p.tanggal >= startDate && p.tanggal <= endDate) {
-                            pelanggaranList.push({tgl: p.tanggal, jenis: `(Catatan Wali Kelas) ${p.pelanggaran}`});
+                            pelanggaranList.push({ tgl: p.tanggal, jenis: `(Catatan Wali Kelas) ${p.pelanggaran}` });
                         }
                     });
-                    // Urutkan tabel pelanggaran berdasarkan tanggal
-                    pelanggaranList.sort((a,b) => new Date(a.tgl) - new Date(b.tgl));
+                    pelanggaranList.sort((a, b) => new Date(a.tgl + 'T00:00:00') - new Date(b.tgl + 'T00:00:00'));
                 } catch(e) { console.error("Gagal menarik data pelanggaran untuk Word", e); }
+
                 const alpha = Math.max(0, data.totalDays - (hadir + sakit + izin));
                 const getPct = (val) => data.totalDays > 0 ? Math.round((val / data.totalDays) * 100) + "%" : "0%";
 
                 const { Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType } = docx;
-                
+                const kopElements = await this.buildKopSuratDocx();
+
                 const tablePresensi = new Table({
                     width: { size: 100, type: WidthType.PERCENTAGE },
                     rows: [
-                        new TableRow({ children: ["Hadir", "Terlambat", "Wkt Telat", "Sakit", "Izin", "Alpha", "Hari Efektif"].map(t => new TableCell({children: [new Paragraph({children:[new TextRun({text:t, bold:true})], alignment: AlignmentType.CENTER})]})) }),
-                        new TableRow({ children: [hadir.toString(), `${telat}x`, `${telatMenit} mnt`, sakit.toString(), izin.toString(), alpha.toString(), data.totalDays.toString()].map(t => new TableCell({children: [new Paragraph({text: t, alignment: AlignmentType.CENTER})]})) }),
-                        new TableRow({ children: [getPct(hadir), getPct(telat), "-", getPct(sakit), getPct(izin), getPct(alpha), "-"].map(t => new TableCell({children: [new Paragraph({text: t, alignment: AlignmentType.CENTER})]})) })
+                        new TableRow({ children: ["Hadir", "Terlambat", "Wkt Telat", "Sakit", "Izin", "Alpha", "Hari Efektif"].map(t => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: t, bold: true })], alignment: AlignmentType.CENTER })] })) }),
+                        new TableRow({ children: [hadir.toString(), `${telat}x`, `${telatMenit} mnt`, sakit.toString(), izin.toString(), alpha.toString(), data.totalDays.toString()].map(t => new TableCell({ children: [new Paragraph({ text: t, alignment: AlignmentType.CENTER })] })) }),
+                        new TableRow({ children: [getPct(hadir), getPct(telat), "-", getPct(sakit), getPct(izin), getPct(alpha), "-"].map(t => new TableCell({ children: [new Paragraph({ text: t, alignment: AlignmentType.CENTER })] })) })
                     ]
                 });
 
                 const rowsPelanggaran = [
                     new TableRow({ children: [
-                        new TableCell({children: [new Paragraph({children:[new TextRun({text:"No", bold:true})], alignment: AlignmentType.CENTER})]}),
-                        new TableCell({children: [new Paragraph({children:[new TextRun({text:"Tanggal", bold:true})], alignment: AlignmentType.CENTER})]}),
-                        new TableCell({children: [new Paragraph({children:[new TextRun({text:"Jenis Pelanggaran", bold:true})]})]})
+                        new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "No", bold: true })], alignment: AlignmentType.CENTER })] }),
+                        new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Tanggal", bold: true })], alignment: AlignmentType.CENTER })] }),
+                        new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: "Jenis Pelanggaran", bold: true })] })] })
                     ]})
                 ];
                 pelanggaranList.forEach((p, i) => {
-                    const pDateObj = new Date(p.tgl);
-                    const pTglFormat = pDateObj.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+                    const pDateObj = new Date(p.tgl + 'T00:00:00');
+                    const pTglFormat = pDateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
                     rowsPelanggaran.push(new TableRow({ children: [
-                        new TableCell({children: [new Paragraph({text: (i+1).toString(), alignment: AlignmentType.CENTER})]}),
-                        new TableCell({children: [new Paragraph({text: pTglFormat, alignment: AlignmentType.CENTER})]}),
-                        new TableCell({children: [new Paragraph(p.jenis)]})
+                        new TableCell({ children: [new Paragraph({ text: (i + 1).toString(), alignment: AlignmentType.CENTER })] }),
+                        new TableCell({ children: [new Paragraph({ text: pTglFormat, alignment: AlignmentType.CENTER })] }),
+                        new TableCell({ children: [new Paragraph(p.jenis)] })
                     ]}));
                 });
-                if(pelanggaranList.length === 0) rowsPelanggaran.push(new TableRow({ children: [new TableCell({columnSpan: 3, children: [new Paragraph({text: "Tidak ada catatan pelanggaran.", alignment: AlignmentType.CENTER})]})] }));
-                
+                if (pelanggaranList.length === 0) {
+                    rowsPelanggaran.push(new TableRow({ children: [new TableCell({ columnSpan: 3, children: [new Paragraph({ text: "Tidak ada catatan pelanggaran.", alignment: AlignmentType.CENTER })] })] }));
+                }
+
                 const tablePelanggaran = new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: rowsPelanggaran });
 
-                const doc = this.createF4Doc([
-                    new Paragraph({ children: [new TextRun({text: "Laporan Presensi dan Pelanggaran Individu Siswa", bold: true, size: 28})], alignment: AlignmentType.CENTER, spacing: {after: 400} }),
+                const docWord = this.createF4Doc([
+                    ...kopElements,
+                    new Paragraph({ children: [new TextRun({ text: "LAPORAN PRESENSI DAN PELANGGARAN INDIVIDU SISWA", bold: true, size: 26 })], alignment: AlignmentType.CENTER, spacing: { after: 320 } }),
                     new Paragraph(`Nama Siswa\t: ${s.nama}`),
                     new Paragraph(`NIS\t\t: ${nis}`),
                     new Paragraph(`Kelas\t\t: ${s.kelas}`),
-                    new Paragraph({text: `Periode\t\t: ${periodeStr}`, spacing: {after: 400}}),
-                    new Paragraph({children: [new TextRun({text: "Presensi", bold: true, size: 24})], spacing: {after: 200}}),
+                    new Paragraph({ text: `Periode\t\t: ${periodeStr}`, spacing: { after: 320 } }),
+                    new Paragraph({ children: [new TextRun({ text: "Presensi", bold: true, size: 24 })], spacing: { after: 160 } }),
                     tablePresensi,
-                    new Paragraph({children: [new TextRun({text: "Pelanggaran", bold: true, size: 24})], spacing: {before: 400, after: 200}}),
+                    new Paragraph({ children: [new TextRun({ text: "Pelanggaran", bold: true, size: 24 })], spacing: { before: 320, after: 160 } }),
                     tablePelanggaran,
-                    new Paragraph({text: "", spacing: {before: 600}}),
+                    new Paragraph({ text: "", spacing: { before: 520 } }),
                     this.createSignatureBlock()
                 ]);
 
-                Packer.toBlob(doc).then(blob => saveAs(blob, `Laporan_Individu_${nis}.docx`));
+                Packer.toBlob(docWord).then(blob => saveAs(blob, `Laporan_Individu_${nis}.docx`));
             }
 
             // 2. Ekspor Laporan Kelas (Harian)
             async exportWordKelasHarian() {
                 const kelas = document.getElementById('report-class-select').value;
                 const tanggalRaw = document.getElementById('report-start-date').value;
-                if(!kelas) return alert("Pilih kelas terlebih dahulu!");
-                
-                // Format Tanggal: 20 Juni 2026
-                const dateObj = new Date(tanggalRaw);
-                const tanggalFormat = dateObj.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+                if (!kelas) return alert("Pilih kelas terlebih dahulu!");
+                if (!tanggalRaw) return alert("Pilih tanggal terlebih dahulu!");
+
+                const dateObj = new Date(tanggalRaw + 'T00:00:00');
+                const tanggalFormat = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 
                 const data = await this.fetchReportData();
+                if (!data) return;
+
                 const students = Array.from(this.studentMap.entries())
                     .filter(([id, s]) => s.kelas === kelas)
                     .sort((a, b) => (a[1].nama || "").localeCompare(b[1].nama || ""));
-                
+
                 const { Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType } = docx;
-                
-                // Header Tabel Utama (Semua Rata Tengah)
-                const rows = [new TableRow({ children: ["No", "NIS", "Nama Siswa", "Status", "Keterangan"].map(t => new TableCell({children: [new Paragraph({children:[new TextRun({text:t, bold:true})], alignment: AlignmentType.CENTER})]})) })];
-                
-                let h=0, t=0, sk=0, iz=0, a=0;
+                const kopElements = await this.buildKopSuratDocx();
+
+                const rows = [new TableRow({ children: ["No", "NIS", "Nama Siswa", "Status", "Keterangan"].map(t => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: t, bold: true })], alignment: AlignmentType.CENTER })] })) })];
+
+                let h = 0, t = 0, sk = 0, iz = 0, a = 0;
                 const thresholdParts = this.lateThreshold.split(':');
                 const thresholdMinutes = parseInt(thresholdParts[0]) * 60 + parseInt(thresholdParts[1]);
 
                 students.forEach(([nis, st], index) => {
                     const att = data.attendance.find(x => x.nis === nis && x.id.startsWith(tanggalRaw));
                     const izn = data.izin.find(x => x.nis === nis && x.id.startsWith(tanggalRaw));
-                    
+
                     let status = "Alpha", ket = "-";
-                    if(att) { 
-                        status = "Hadir"; 
-                        if(att.timestamp) {
+                    if (att) {
+                        status = "Hadir";
+                        if (att.timestamp) {
                             const d = new Date(att.timestamp.seconds * 1000);
                             const hh = String(d.getHours()).padStart(2, '0');
                             const mm = String(d.getMinutes()).padStart(2, '0');
                             const timeStr = `${hh}.${mm}`;
-                            
+
                             if (att.status === "Terlambat") {
                                 t++;
                                 let diff = (d.getHours() * 60 + d.getMinutes()) - thresholdMinutes;
@@ -2462,162 +2963,159 @@
                         } else {
                             if (att.status === "Terlambat") { t++; ket = "Telat"; } else { h++; ket = "Hadir"; }
                         }
+                    } else if (izn) {
+                        status = izn.tipe === 's' ? "Sakit" : "Izin";
+                        ket = izn.keterangan_singkat || izn.pelanggaran || izn.alasan || "-";
+                        izn.tipe === 's' ? sk++ : iz++;
+                    } else {
+                        a++;
                     }
-                    else if(izn) { 
-                        status = izn.tipe === 's' ? "Sakit" : "Izin"; 
-                        ket = izn.keterangan_singkat || izn.pelanggaran || izn.alasan || "-"; 
-                        izn.tipe === 's' ? sk++ : iz++; 
-                    }
-                    else { a++; }
 
-                    // Baris Tabel Utama: Rata Tengah, KECUALI Nama Siswa
                     rows.push(new TableRow({ children: [
-                        new TableCell({children: [new Paragraph({text: (index+1).toString(), alignment: AlignmentType.CENTER})]}),
-                        new TableCell({children: [new Paragraph({text: nis, alignment: AlignmentType.CENTER})]}),
-                        new TableCell({children: [new Paragraph({text: st.nama})]}),
-                        new TableCell({children: [new Paragraph({text: status, alignment: AlignmentType.CENTER})]}),
-                        new TableCell({children: [new Paragraph({text: ket, alignment: AlignmentType.CENTER})]})
+                        new TableCell({ children: [new Paragraph({ text: (index + 1).toString(), alignment: AlignmentType.CENTER })] }),
+                        new TableCell({ children: [new Paragraph({ text: nis, alignment: AlignmentType.CENTER })] }),
+                        new TableCell({ children: [new Paragraph({ text: st.nama })] }),
+                        new TableCell({ children: [new Paragraph({ text: status, alignment: AlignmentType.CENTER })] }),
+                        new TableCell({ children: [new Paragraph({ text: ket, alignment: AlignmentType.CENTER })] })
                     ]}));
                 });
 
                 const tableUtama = new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: rows });
-                
-                const totalHadir = h + t; // Total yang hadir (baik tepat waktu maupun terlambat)
+                const totalHadir = h + t;
                 const totalSiswa = students.length;
-                
-                // Fungsi hitung persentase dengan format koma (misal 88,89%)
                 const getPct = (val) => totalSiswa > 0 ? ((val / totalSiswa) * 100).toFixed(2).replace('.', ',') + "%" : "0%";
 
-                // Tabel Rekapitulasi Kehadiran
                 const tableRekap = new Table({
                     width: { size: 100, type: WidthType.PERCENTAGE },
                     rows: [
-                        new TableRow({ children: ["Hadir", "Terlambat", "Sakit", "Izin", "Alpha", "Jumlah Siswa"].map(txt => new TableCell({children: [new Paragraph({children:[new TextRun({text:txt, bold:true})], alignment: AlignmentType.CENTER})]})) }),
-                        new TableRow({ children: [totalHadir.toString(), t.toString(), sk.toString(), iz.toString(), a.toString(), totalSiswa.toString()].map(txt => new TableCell({children: [new Paragraph({text: txt, alignment: AlignmentType.CENTER})]})) }),
-                        new TableRow({ children: [getPct(totalHadir), getPct(t), getPct(sk), getPct(iz), getPct(a), "-"].map(txt => new TableCell({children: [new Paragraph({text: txt, alignment: AlignmentType.CENTER})]})) })
+                        new TableRow({ children: ["Hadir", "Terlambat", "Sakit", "Izin", "Alpha", "Jumlah Siswa"].map(txt => new TableCell({ children: [new Paragraph({ children: [new TextRun({ text: txt, bold: true })], alignment: AlignmentType.CENTER })] })) }),
+                        new TableRow({ children: [totalHadir.toString(), t.toString(), sk.toString(), iz.toString(), a.toString(), totalSiswa.toString()].map(txt => new TableCell({ children: [new Paragraph({ text: txt, alignment: AlignmentType.CENTER })] })) }),
+                        new TableRow({ children: [getPct(totalHadir), getPct(t), getPct(sk), getPct(iz), getPct(a), "-"].map(txt => new TableCell({ children: [new Paragraph({ text: txt, alignment: AlignmentType.CENTER })] })) })
                     ]
                 });
 
-                const doc = this.createF4Doc([
-                    new Paragraph({ children: [new TextRun({text: "Laporan Presensi Harian Siswa per Kelas", bold: true, size: 28})], alignment: AlignmentType.CENTER, spacing: {after: 400} }),
+                const docWord = this.createF4Doc([
+                    ...kopElements,
+                    new Paragraph({ children: [new TextRun({ text: "LAPORAN PRESENSI HARIAN SISWA PER KELAS", bold: true, size: 26 })], alignment: AlignmentType.CENTER, spacing: { after: 320 } }),
                     new Paragraph(`Kelas\t: ${kelas}`),
-                    new Paragraph({text: `Tanggal\t: ${tanggalFormat}`, spacing: {after: 400}}),
+                    new Paragraph({ text: `Tanggal\t: ${tanggalFormat}`, spacing: { after: 280 } }),
                     tableUtama,
-                    new Paragraph({children: [new TextRun({text: "Rekapitulasi Kehadiran", bold: true, size: 24})], spacing: {before: 400, after: 200}}),
+                    new Paragraph({ children: [new TextRun({ text: "Rekapitulasi Kehadiran", bold: true, size: 24 })], spacing: { before: 320, after: 160 } }),
                     tableRekap,
-                    new Paragraph({text: "", spacing: {before: 600}}),
+                    new Paragraph({ text: "", spacing: { before: 520 } }),
                     this.createSignatureBlock()
                 ]);
 
-                Packer.toBlob(doc).then(blob => saveAs(blob, `Laporan_Harian_${kelas}_${tanggalRaw}.docx`));
+                Packer.toBlob(docWord).then(blob => saveAs(blob, `Laporan_Harian_${kelas}_${tanggalRaw}.docx`));
             }
 
             // 3. Ekspor Laporan Kelas (Periode)
             async exportWordKelasPeriode() {
                 const kelas = document.getElementById('report-class-select').value;
-                if(!kelas) return alert("Pilih kelas terlebih dahulu!");
-                
-                // Format Periode Tanggal (Lokal Indonesia)
-                const dStart = new Date(document.getElementById('report-start-date').value);
-                const dEnd = new Date(document.getElementById('report-end-date').value);
-                const formatTgl = (d) => d.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+                if (!kelas) return alert("Pilih kelas terlebih dahulu!");
+
+                const startRaw = document.getElementById('report-start-date').value;
+                const endRaw = document.getElementById('report-end-date').value;
+                if (!startRaw || !endRaw) return alert("Pilih rentang tanggal terlebih dahulu!");
+
+                const dStart = new Date(startRaw + 'T00:00:00');
+                const dEnd = new Date(endRaw + 'T00:00:00');
+                const formatTgl = (d) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
                 const periodeStr = `${formatTgl(dStart)} s/d ${formatTgl(dEnd)}`;
 
                 const data = await this.fetchReportData();
+                if (!data) return;
+
                 const students = Array.from(this.studentMap.entries())
                     .filter(([id, s]) => s.kelas === kelas)
                     .sort((a, b) => (a[1].nama || "").localeCompare(b[1].nama || ""));
-                
+
                 const { Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType } = docx;
-                
-                // Kolom S, I, A dikecilkan menjadi 4%. Kolom Nama Siswa dibesarkan menjadi 36%.
+                const kopElements = await this.buildKopSuratDocx();
+
                 const colWidths = [4, 13, 36, 8, 7, 10, 4, 4, 4, 10];
                 const headerTitles = ["No", "NIS", "Nama Siswa", "Hadir", "Telat", "Telat (mnt)", "S", "I", "A", "Hari Efektif"];
 
                 const rows = [
-                    new TableRow({ 
+                    new TableRow({
                         children: headerTitles.map((t, i) => new TableCell({
                             width: { size: colWidths[i], type: WidthType.PERCENTAGE },
-                            children: [new Paragraph({children:[new TextRun({text:t, bold:true})], alignment: AlignmentType.CENTER})]
-                        })) 
+                            children: [new Paragraph({ children: [new TextRun({ text: t, bold: true })], alignment: AlignmentType.CENTER })]
+                        }))
                     })
                 ];
-                
+
                 const thresholdParts = this.lateThreshold.split(':');
                 const thresholdMinutes = parseInt(thresholdParts[0]) * 60 + parseInt(thresholdParts[1]);
 
                 students.forEach(([nis, st], index) => {
-                    let h=0, t=0, sk=0, iz=0;
+                    let h = 0, t = 0, sk = 0, iz = 0;
                     let telatMenit = 0;
-                    
-                    data.attendance.filter(x => x.nis === nis).forEach(x => { 
-                        h++; // Hitung sebagai Hadir untuk semua yang absen
-                        if(x.status === "Terlambat") {
-                            t++; // Catat jumlah telatnya
-                            if(x.timestamp) {
+
+                    data.attendance.filter(x => x.nis === nis).forEach(x => {
+                        h++;
+                        if (x.status === "Terlambat") {
+                            t++;
+                            if (x.timestamp) {
                                 const d = new Date(x.timestamp.seconds * 1000);
                                 let diff = (d.getHours() * 60 + d.getMinutes()) - thresholdMinutes;
-                                if(diff > 0) telatMenit += diff;
+                                if (diff > 0) telatMenit += diff;
                             }
                         }
                     });
-                    
-                    data.izin.filter(x => x.nis === nis).forEach(x => { if(x.tipe === "s") sk++; else iz++; });
-                    
-                    // Hitung Alpha dari sisa hari
+
+                    data.izin.filter(x => x.nis === nis).forEach(x => { if (x.tipe === "s") sk++; else iz++; });
                     const alpha = Math.max(0, data.totalDays - (h + sk + iz));
-                    
+
                     const rowData = [
-                        (index+1).toString(), nis, st.nama, h.toString(), t.toString(), telatMenit.toString(), sk.toString(), iz.toString(), alpha.toString(), data.totalDays.toString()
+                        (index + 1).toString(), nis, st.nama, h.toString(), t.toString(), telatMenit.toString(), sk.toString(), iz.toString(), alpha.toString(), data.totalDays.toString()
                     ];
 
-                    rows.push(new TableRow({ 
+                    rows.push(new TableRow({
                         children: rowData.map((txt, i) => new TableCell({
                             width: { size: colWidths[i], type: WidthType.PERCENTAGE },
-                            children: [new Paragraph({text: txt, alignment: (i === 2) ? AlignmentType.LEFT : AlignmentType.CENTER})]
-                        })) 
+                            children: [new Paragraph({ text: txt, alignment: (i === 2) ? AlignmentType.LEFT : AlignmentType.CENTER })]
+                        }))
                     }));
                 });
 
-                const doc = this.createF4Doc([
-                    new Paragraph({ children: [new TextRun({text: "Laporan Presensi Siswa per Kelas (Periode)", bold: true, size: 28})], alignment: AlignmentType.CENTER, spacing: {after: 400} }),
+                const docWord = this.createF4Doc([
+                    ...kopElements,
+                    new Paragraph({ children: [new TextRun({ text: "LAPORAN PRESENSI SISWA PER KELAS (PERIODE)", bold: true, size: 26 })], alignment: AlignmentType.CENTER, spacing: { after: 320 } }),
                     new Paragraph(`Kelas\t\t: ${kelas}`),
-                    new Paragraph({text: `Periode Tanggal\t: ${periodeStr}`, spacing: {after: 400}}),
+                    new Paragraph({ text: `Periode Tanggal\t: ${periodeStr}`, spacing: { after: 280 } }),
                     new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: rows }),
-                    new Paragraph({text: "", spacing: {before: 600}}),
+                    new Paragraph({ text: "", spacing: { before: 520 } }),
                     this.createSignatureBlock()
                 ]);
 
-                Packer.toBlob(doc).then(blob => saveAs(blob, `Laporan_Periode_${kelas}.docx`));
+                Packer.toBlob(docWord).then(blob => saveAs(blob, `Laporan_Periode_${kelas}.docx`));
             }
 
-// 4. Ekspor Rekap Harian Semua Sekolah
+            // 4. Ekspor Rekap Harian Semua Sekolah
             async exportWordRekapSekolah() {
                 try {
                     const tanggalRaw = document.getElementById('report-start-date').value;
-                    if(!tanggalRaw) return alert("Pilih tanggal mulai terlebih dahulu!");
-                    
-                    const dateObj = new Date(tanggalRaw);
-                    const tanggalFormat = dateObj.toLocaleDateString('id-ID', {day: 'numeric', month: 'long', year: 'numeric'});
+                    if (!tanggalRaw) return alert("Pilih tanggal mulai terlebih dahulu!");
 
-                    // AMAN DARI ERROR TANGGAL KOSONG
+                    const dateObj = new Date(tanggalRaw + 'T00:00:00');
+                    const tanggalFormat = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
                     const data = await this.fetchReportData();
-                    if (!data) return; 
-                    
+                    if (!data) return;
+
                     const gradeStats = {
                         "Kelas X": { jml: 0, hadir: 0, telat: 0, sakit: 0, izin: 0 },
                         "Kelas XI": { jml: 0, hadir: 0, telat: 0, sakit: 0, izin: 0 },
                         "Kelas XII": { jml: 0, hadir: 0, telat: 0, sakit: 0, izin: 0 },
-                        "Lainnya": { jml: 0, hadir: 0, telat: 0, sakit: 0, izin: 0 } // Loker cadangan jika ada siswa tanpa kelas
+                        "Lainnya": { jml: 0, hadir: 0, telat: 0, sakit: 0, izin: 0 }
                     };
 
                     Array.from(this.studentMap.values()).forEach(s => {
                         let grade = "Lainnya";
-                        // PENTING: Ditambahkan pengaman (s.kelas &&) agar tidak crash jika kelas kosong
                         if (s.kelas && s.kelas.startsWith("XII")) grade = "Kelas XII";
                         else if (s.kelas && s.kelas.startsWith("XI")) grade = "Kelas XI";
                         else if (s.kelas && s.kelas.startsWith("X")) grade = "Kelas X";
-                        
                         if (!gradeStats[grade]) gradeStats[grade] = { jml: 0, hadir: 0, telat: 0, sakit: 0, izin: 0 };
                         gradeStats[grade].jml++;
                     });
@@ -2627,10 +3125,9 @@
                         if (a.kelas && a.kelas.startsWith("XII")) grade = "Kelas XII";
                         else if (a.kelas && a.kelas.startsWith("XI")) grade = "Kelas XI";
                         else if (a.kelas && a.kelas.startsWith("X")) grade = "Kelas X";
-                        
                         if (gradeStats[grade]) {
-                            gradeStats[grade].hadir++; 
-                            if (a.status === 'Terlambat') gradeStats[grade].telat++; 
+                            gradeStats[grade].hadir++;
+                            if (a.status === 'Terlambat') gradeStats[grade].telat++;
                         }
                     });
 
@@ -2639,113 +3136,106 @@
                         if (i.kelas && i.kelas.startsWith("XII")) grade = "Kelas XII";
                         else if (i.kelas && i.kelas.startsWith("XI")) grade = "Kelas XI";
                         else if (i.kelas && i.kelas.startsWith("X")) grade = "Kelas X";
-                        
                         if (gradeStats[grade]) {
-                            if (i.tipe === 's') gradeStats[grade].sakit++; 
-                            else gradeStats[grade].izin++; 
+                            if (i.tipe === 's') gradeStats[grade].sakit++;
+                            else gradeStats[grade].izin++;
                         }
                     });
 
-                    const namaSekolah = document.getElementById('setting-sekolah-nama').value || "SMA Negeri 1 Bandung";
-
                     const { Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, VerticalAlign, HeightRule } = docx;
-                    
+                    const kopElements = await this.buildKopSuratDocx();
                     const rowH = { value: 500, rule: HeightRule.AT_LEAST };
 
                     const headerRow = new TableRow({
                         height: rowH,
                         children: [
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: "KELAS", alignment: AlignmentType.CENTER, bold: true})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: "Jumlah", alignment: AlignmentType.CENTER, bold: true}), new Paragraph({text: "Siswa", alignment: AlignmentType.CENTER, bold: true})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: "Total", alignment: AlignmentType.CENTER, bold: true}), new Paragraph({text: "Hadir", alignment: AlignmentType.CENTER, bold: true})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: "Terlambat", alignment: AlignmentType.CENTER, bold: true})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: "Sakit", alignment: AlignmentType.CENTER, bold: true})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: "Izin", alignment: AlignmentType.CENTER, bold: true})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: "Alpha", alignment: AlignmentType.CENTER, bold: true})] })
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "KELAS", bold: true })] })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Jumlah", bold: true })] }), new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Siswa", bold: true })] })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Total", bold: true })] }), new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Hadir", bold: true })] })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Terlambat", bold: true })] })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Sakit", bold: true })] })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Izin", bold: true })] })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Alpha", bold: true })] })] })
                         ]
                     });
-                    
+
                     const rows = [headerRow];
-                    let totSiswa=0, totHadir=0, totTelat=0, totSakit=0, totIzin=0, totAlpha=0;
-
+                    let totSiswa = 0, totHadir = 0, totTelat = 0, totSakit = 0, totIzin = 0, totAlpha = 0;
                     const getPct = (val, total) => total > 0 ? ((val / total) * 100).toFixed(2).replace('.', ',') + "%" : "0%";
-
                     const gradeKeys = ["Kelas X", "Kelas XI", "Kelas XII", "Lainnya"].filter(k => gradeStats[k] && gradeStats[k].jml > 0);
 
                     gradeKeys.forEach(k => {
                         const c = gradeStats[k];
-                        const alpha = Math.max(0, c.jml - (c.hadir + c.sakit + c.izin)); 
-                        
-                        totSiswa += c.jml; totHadir += c.hadir; totTelat += c.telat; 
+                        const alpha = Math.max(0, c.jml - (c.hadir + c.sakit + c.izin));
+                        totSiswa += c.jml; totHadir += c.hadir; totTelat += c.telat;
                         totSakit += c.sakit; totIzin += c.izin; totAlpha += alpha;
-                        
-                        rows.push(new TableRow({ 
+
+                        rows.push(new TableRow({
                             height: rowH,
                             children: [
-                                new TableCell({ rowSpan: 2, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: k, alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ rowSpan: 2, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: c.jml.toString(), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: c.hadir.toString(), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: c.telat.toString(), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: c.sakit.toString(), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: c.izin.toString(), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: alpha.toString(), alignment: AlignmentType.CENTER})] })
+                                new TableCell({ rowSpan: 2, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: k, alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ rowSpan: 2, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: c.jml.toString(), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: c.hadir.toString(), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: c.telat.toString(), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: c.sakit.toString(), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: c.izin.toString(), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: alpha.toString(), alignment: AlignmentType.CENTER })] })
                             ]
                         }));
-                        
-                        rows.push(new TableRow({ 
+
+                        rows.push(new TableRow({
                             height: rowH,
                             children: [
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: getPct(c.hadir, c.jml), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: getPct(c.telat, c.jml), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: getPct(c.sakit, c.jml), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: getPct(c.izin, c.jml), alignment: AlignmentType.CENTER})] }),
-                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({text: getPct(alpha, c.jml), alignment: AlignmentType.CENTER})] })
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: getPct(c.hadir, c.jml), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: getPct(c.telat, c.jml), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: getPct(c.sakit, c.jml), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: getPct(c.izin, c.jml), alignment: AlignmentType.CENTER })] }),
+                                new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ text: getPct(alpha, c.jml), alignment: AlignmentType.CENTER })] })
                             ]
                         }));
                     });
 
-                    rows.push(new TableRow({ 
+                    rows.push(new TableRow({
                         height: rowH,
                         children: [
-                            new TableCell({ rowSpan: 2, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:"TOTAL", bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ rowSpan: 2, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:totSiswa.toString(), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:totHadir.toString(), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:totTelat.toString(), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:totSakit.toString(), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:totIzin.toString(), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:totAlpha.toString(), bold:true})], alignment: AlignmentType.CENTER})] })
-                        ]
-                    }));
-                    
-                    rows.push(new TableRow({ 
-                        height: rowH,
-                        children: [
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:getPct(totHadir, totSiswa), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:getPct(totTelat, totSiswa), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:getPct(totSakit, totSiswa), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:getPct(totIzin, totSiswa), bold:true})], alignment: AlignmentType.CENTER})] }),
-                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({children:[new TextRun({text:getPct(totAlpha, totSiswa), bold:true})], alignment: AlignmentType.CENTER})] })
+                            new TableCell({ rowSpan: 2, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: "TOTAL", bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ rowSpan: 2, verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: totSiswa.toString(), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: totHadir.toString(), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: totTelat.toString(), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: totSakit.toString(), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: totIzin.toString(), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: totAlpha.toString(), bold: true })], alignment: AlignmentType.CENTER })] })
                         ]
                     }));
 
-                    const doc = this.createF4Doc([
-                        new Paragraph({ children: [new TextRun({text: "Laporan Rekapitulasi Presensi per Hari", bold: true, size: 28})], alignment: AlignmentType.CENTER, spacing: {after: 200} }),
-                        new Paragraph({ children: [new TextRun({text: namaSekolah, bold: true, size: 24})], alignment: AlignmentType.CENTER, spacing: {after: 200} }),
-                        new Paragraph({ children: [new TextRun({text: `Tanggal ${tanggalFormat}`, bold: true, size: 24})], alignment: AlignmentType.CENTER, spacing: {after: 400}}),
+                    rows.push(new TableRow({
+                        height: rowH,
+                        children: [
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: getPct(totHadir, totSiswa), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: getPct(totTelat, totSiswa), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: getPct(totSakit, totSiswa), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: getPct(totIzin, totSiswa), bold: true })], alignment: AlignmentType.CENTER })] }),
+                            new TableCell({ verticalAlign: VerticalAlign.CENTER, children: [new Paragraph({ children: [new TextRun({ text: getPct(totAlpha, totSiswa), bold: true })], alignment: AlignmentType.CENTER })] })
+                        ]
+                    }));
+
+                    const docWord = this.createF4Doc([
+                        ...kopElements,
+                        new Paragraph({ children: [new TextRun({ text: "LAPORAN REKAPITULASI PRESENSI PER HARI", bold: true, size: 26 })], alignment: AlignmentType.CENTER, spacing: { after: 120 } }),
+                        new Paragraph({ children: [new TextRun({ text: `Tanggal ${tanggalFormat}`, bold: true, size: 22 })], alignment: AlignmentType.CENTER, spacing: { after: 320 } }),
                         new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: rows }),
-                        new Paragraph({text: "", spacing: {before: 600}}),
+                        new Paragraph({ text: "", spacing: { before: 520 } }),
                         this.createSignatureBlock()
                     ]);
 
-                    Packer.toBlob(doc).then(blob => saveAs(blob, `Rekap_Sekolah_${tanggalRaw}.docx`));
-                    
+                    Packer.toBlob(docWord).then(blob => saveAs(blob, `Rekap_Sekolah_${tanggalRaw}.docx`));
                 } catch (error) {
                     console.error("Gagal menyusun rekap Word:", error);
                     alert("Gagal mencetak Rekap Sekolah. Kesalahan: " + error.message);
                 }
             }
             // ============================================================================
-            // AKHIR TAMBAHAN TAHAP 3
+            // AKHIR INTEGRASI PKA & MESIN WORD
             // ============================================================================
 			// =========================================================
             // TAMBAHAN TAHAP 4: SISTEM MONITOR GURU & CETAK F4
@@ -2829,18 +3319,9 @@
                         let tugasHtml = '';
                         
                         if (item.tugas_kelas && item.tugas_kelas.length > 0) {
-                            tugasHtml = '<div class="mt-3 pt-3 border-t border-slate-700/50 space-y-2">';
+                            tugasHtml = '<div class="mt-3 pt-3 border-t border-slate-700/50 space-y-1.5">';
                             item.tugas_kelas.forEach(t => {
-                                let lampiranBtn = '';
-                                if (t.fileUrl) {
-                                    lampiranBtn = `<a href="${t.fileUrl}" target="_blank" class="inline-flex items-center gap-1 mt-1 text-[10px] font-bold bg-indigo-500/20 text-indigo-300 px-2 py-1 rounded hover:bg-indigo-500 hover:text-white transition-colors border border-indigo-500/30 w-max"><i class="ph ph-download-simple text-sm"></i> Unduh Lampiran Tugas</a>`;
-                                }
-                                
-                                tugasHtml += `
-                                <div class="flex flex-col">
-                                    <p class="text-[11px] text-slate-300 leading-snug"><span class="text-indigo-400 font-bold">[Kls ${t.kelas} / Jam ${t.jam}]</span> ${t.instruksi}</p>
-                                    ${lampiranBtn}
-                                </div>`;
+                                tugasHtml += `<p class="text-[11px] text-slate-300"><span class="text-indigo-400 font-bold">[Kls ${t.kelas} / Jam ${t.jam}]</span> ${t.instruksi}</p>`;
                             });
                             tugasHtml += '</div>';
                         } else {
@@ -2878,14 +3359,17 @@
 
                 if (!startVal || !endVal) return alert("Pilih tanggal mulai dan sampai terlebih dahulu!");
 
-                const btn = event.currentTarget;
-                const originalText = btn.innerHTML;
-                btn.innerHTML = "<i class='ph ph-spinner animate-spin'></i> Memproses Laporan..."; 
-                btn.disabled = true;
+                const btn = (typeof event !== 'undefined' && event && event.currentTarget) ? event.currentTarget : null;
+                const originalText = btn ? btn.innerHTML : '';
+                if (btn) {
+                    btn.innerHTML = "<i class='ph ph-spinner animate-spin'></i> Memproses Laporan...";
+                    btn.disabled = true;
+                }
 
                 try {
-                    const { Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType } = docx;
-                    const namaSekolah = document.getElementById('setting-sekolah-nama').value || "Sekolah";
+                    const { Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, PageBreak } = docx;
+                    await this.loadPkaData();
+                    const logoAssets = await this.prepareKopLogoAssets();
 
                     const snapPiket = await getDoc(doc(db, 'sekolah_settings', 'jadwal_piket'));
                     const jadwalPiketAll = snapPiket.exists() ? snapPiket.data() : {};
@@ -2925,14 +3409,19 @@
                         const attToday = attendanceAll.filter(a => a.id.startsWith(dateStr) && this.teacherMap.has(a.nis));
                         const izinToday = izinAll.filter(a => a.id.startsWith(dateStr) && this.teacherMap.has(a.nis));
 
-                        const titleProps = { alignment: AlignmentType.CENTER, spacing: {after: 200} };
-                        if (!isFirstPage) titleProps.pageBreakBefore = true; // Dorong ke halaman baru
+                        if (!isFirstPage) {
+                            childrenElements.push(new Paragraph({ children: [new PageBreak()] }));
+                        }
                         isFirstPage = false;
 
-                        // KOP LAPORAN
-                        childrenElements.push(new Paragraph({ children: [new TextRun({text: "LAPORAN HARIAN PIKET GURU", bold: true, size: 28})], ...titleProps }));
-                        childrenElements.push(new Paragraph({ children: [new TextRun({text: namaSekolah.toUpperCase(), bold: true, size: 24})], alignment: AlignmentType.CENTER, spacing: {after: 400} }));
-                        childrenElements.push(new Paragraph({text: `Hari, Tanggal\t: ${hariStr}, ${tglIndo}`, spacing: {after: 400}}));
+                        // KOP SURAT RESMI PKA + JUDUL LAPORAN
+                        childrenElements.push(...this.buildKopSuratDocxFromAssets(logoAssets));
+                        childrenElements.push(new Paragraph({
+                            children: [new TextRun({ text: "LAPORAN HARIAN PIKET GURU", bold: true, size: 26 })],
+                            alignment: AlignmentType.CENTER,
+                            spacing: { after: 280 }
+                        }));
+                        childrenElements.push(new Paragraph({ text: `Hari, Tanggal\t: ${hariStr}, ${tglIndo}`, spacing: { after: 280 } }));
 
                         // TABEL A: PIKET
                         childrenElements.push(new Paragraph({children: [new TextRun({text: "A. DAFTAR HADIR PETUGAS PIKET", bold: true})], spacing: {after: 200}}));
@@ -3000,9 +3489,10 @@
                         }
                         childrenElements.push(new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: absenRows }));
                         
-                        // TANDA TANGAN (Otomatis Tanggal Halaman Ini)
-                        childrenElements.push(new Paragraph({text: "", spacing: {before: 600}}));
-                        childrenElements.push(this.createSignatureBlock(currDate));
+                        // TANDA TANGAN (Otomatis Tanggal Halaman Ini & Kota/Kepsek dari PKA)
+                        const pageDate = new Date(currDate.getTime());
+                        childrenElements.push(new Paragraph({ text: "", spacing: { before: 480 } }));
+                        childrenElements.push(this.createSignatureBlock(pageDate));
 
                         currDate.setDate(currDate.getDate() + 1); 
                     }
@@ -3020,8 +3510,10 @@
                     console.error(e);
                     alert("Terjadi kesalahan: " + e.message);
                 } finally {
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
+                    if (btn) {
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }
                 }
             }
         }
