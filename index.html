@@ -564,7 +564,7 @@
     </div>
 
     <script type="module">
-        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
         import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
         import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, serverTimestamp, query, orderBy, where } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
@@ -697,12 +697,23 @@
                         if(el) el.src = logoUrl;
                     });
 
-                    // 3. Masuk ke Database Sekolah Tersebut
-                    app = initializeApp(schoolData.config, "AppSekolah");
-                    auth = getAuth(app);
-                    db = getFirestore(app);
-                    await signInAnonymously(auth);
-                    this.user = auth.currentUser;
+                    // 3. Masuk ke Database Sekolah Tersebut (cegah error duplikasi AppSekolah)
+					 const existingApp = getApps().find(a => a.name === "AppSekolah");
+					 if (
+						 existingApp &&
+						 existingApp.options.projectId === schoolData.config.projectId &&
+						 existingApp.options.appId === schoolData.config.appId &&
+						 existingApp.options.apiKey === schoolData.config.apiKey
+					 ) {
+						 app = existingApp;
+					 } else {
+						 if (existingApp) await deleteApp(existingApp);
+						 app = initializeApp(schoolData.config, "AppSekolah");
+					 }
+					 auth = getAuth(app);
+					 db = getFirestore(app);
+					 await signInAnonymously(auth);
+					 this.user = auth.currentUser;
 
                     // 4. VERIFIKASI PASSWORD PIKET (Membaca pengaturan sekolah)
                     const settingsSnap = await getDoc(doc(db, 'sekolah_settings', 'settings'));
@@ -954,41 +965,52 @@
             }
 
             startLiveMonitor() {
-                if (!this.user) return;
-                const today = (new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]);
-                
-                const collAttendance = collection(db, PATH_ATTENDANCE);
-                const collIzin = collection(db, PATH_IZIN);
+				 if (!this.user) return;
+				 // Bersihkan listener lama agar tidak bertumpuk jika dipanggil ulang
+				 this.unsubscribes.forEach(unsub => unsub());
+				 this.unsubscribes = [];
 
-                const unsubAttendance = onSnapshot(collAttendance, (snapAttendance) => {
-                    const attendanceData = snapAttendance.docs
-                        .map(d => ({...d.data(), id: d.id}))
-                        .filter(d => d.id.startsWith(today));
+				 const today = (new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]);
 
-                    const unsubIzin = onSnapshot(collIzin, (snapIzin) => {
-                        const izinData = snapIzin.docs
-                            .map(d => ({...d.data(), id: d.id, isIzin: true}))
-                            .filter(d => d.id.startsWith(today));
+				 const collAttendance = collection(db, PATH_ATTENDANCE);
+				 const collIzin = collection(db, PATH_IZIN);
 
-                        const combined = [...attendanceData, ...izinData]
-                            .sort((a,b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
-                        
-                        // PEMISAHAN DATA BERDASARKAN NIP GURU
-                        const studentData = combined.filter(item => !this.teacherMap.has(item.nis));
-                        const teacherData = combined.filter(item => this.teacherMap.has(item.nis));
+				 let attendanceData = [];
+				 let izinData = [];
 
-                        this.renderLiveList(studentData); // Render ke Monitor Siswa
-                        this.renderGuruList(teacherData); // Render ke Monitor Guru & Piket
+				 const renderCombined = () => {
+					 const combined = [...attendanceData, ...izinData]
+						 .sort((a,b) => (b.timestamp?.seconds || 0) - (a.timestamp?.seconds || 0));
 
-                        this.statsDataCache = { attendance: studentData, totalStudents: this.studentMap.size };
-                        if(!document.getElementById('content-statistics').classList.contains('hidden')){
-                            this.renderPieChart();
-                        }
-                    }, (err) => console.error("Izin error:", err));
-                    this.unsubscribes.push(unsubIzin);
-                }, (err) => console.error("Attendance error:", err));
-                this.unsubscribes.push(unsubAttendance);
-            }
+					 // PEMISAHAN DATA BERDASARKAN NIP GURU
+					 const studentData = combined.filter(item => !this.teacherMap.has(item.nis));
+					 const teacherData = combined.filter(item => this.teacherMap.has(item.nis));
+
+					 this.renderLiveList(studentData); // Render ke Monitor Siswa
+					 this.renderGuruList(teacherData); // Render ke Monitor Guru & Piket
+
+					 this.statsDataCache = { attendance: studentData, totalStudents: this.studentMap.size };
+					 if(!document.getElementById('content-statistics').classList.contains('hidden')){
+						 this.renderPieChart();
+					 }
+				 };
+
+				 const unsubAttendance = onSnapshot(collAttendance, (snapAttendance) => {
+					 attendanceData = snapAttendance.docs
+						 .map(d => ({...d.data(), id: d.id}))
+						 .filter(d => d.id.startsWith(today));
+					 renderCombined();
+				 }, (err) => console.error("Attendance error:", err));
+
+				 const unsubIzin = onSnapshot(collIzin, (snapIzin) => {
+					 izinData = snapIzin.docs
+						 .map(d => ({...d.data(), id: d.id, isIzin: true}))
+						 .filter(d => d.id.startsWith(today));
+					 renderCombined();
+				 }, (err) => console.error("Izin error:", err));
+
+				 this.unsubscribes.push(unsubAttendance, unsubIzin);
+			 }
 
             async sendWA(phone, name, time, type = 'late', docId = null, isIzin = false) {
                 if (!phone) {
@@ -1129,10 +1151,10 @@
                 document.getElementById('manual-selected-container').classList.add('hidden');
                 document.getElementById('manual-action-buttons').classList.add('hidden');
                 
-                // Tambahan Tahap 2: Mengosongkan isian pelanggaran setiap kali jendela dibuka
-                document.getElementById('manual-pelanggaran-select').value = '';
-                document.getElementById('manual-pelanggaran-manual').value = '';
-                document.getElementById('manual-pelanggaran-manual').classList.add('hidden');
+                // Mengosongkan isian pelanggaran & pastikan kotak ketik selalu tampil
+				 document.getElementById('manual-pelanggaran-select').value = 'Lainnya';
+				 document.getElementById('manual-pelanggaran-manual').value = '';
+				 document.getElementById('manual-pelanggaran-manual').classList.remove('hidden');
                 
                 this.manualSelectedStudent = null;
             }
@@ -1470,24 +1492,12 @@
                 document.getElementById('edit-student-name').innerText = item.studentName;
                 document.getElementById('edit-student-nis').innerText = "NIS: " + item.nis;
                 
-                // Tambahan Tahap 2: Menampilkan pelanggaran jika sebelumnya sudah pernah dicatat
-                const selectEl = document.getElementById('edit-pelanggaran-select');
-                const manualEl = document.getElementById('edit-pelanggaran-manual');
-                if (item.pelanggaran) {
-                    const options = Array.from(selectEl.options).map(o => o.value);
-                    if (options.includes(item.pelanggaran)) {
-                        selectEl.value = item.pelanggaran;
-                        manualEl.classList.add('hidden');
-                    } else {
-                        selectEl.value = 'Lainnya';
-                        manualEl.value = item.pelanggaran;
-                        manualEl.classList.remove('hidden');
-                    }
-                } else {
-                    selectEl.value = '';
-                    manualEl.value = '';
-                    manualEl.classList.add('hidden');
-                }
+                // Menampilkan pelanggaran lama (jika ada) & pastikan kotak ketik selalu tampil
+				 const selectEl = document.getElementById('edit-pelanggaran-select');
+				 const manualEl = document.getElementById('edit-pelanggaran-manual');
+				 selectEl.value = 'Lainnya';
+				 manualEl.value = item.pelanggaran || '';
+				 manualEl.classList.remove('hidden');
 
                 document.getElementById('modal-edit').classList.remove('hidden');
             }
@@ -2032,7 +2042,7 @@
                 // JALAN PINTAS NINJA: FILTER DATA EXPORT
             const filterUnknown = (data) => Object.entries(data).filter(([nis]) => this.studentMap.has(nis));
 
-            const topFreq = filterUnknown(studentLateCount)
+            const topFreq = filterUnknown(this.currentStats.studentLateCount || {})
                 .sort((a,b) => b[1] - a[1])
                 .slice(0, 10)
                 .map(([nis, count], i) => {
@@ -2046,7 +2056,7 @@
                     };
                 });
 
-            const topDur = filterUnknown(studentLateDuration)
+            const topDur = filterUnknown(this.currentStats.studentLateDuration || {})
                 .sort((a,b) => b[1] - a[1])
                 .slice(0, 10)
                 .map(([nis, mins], i) => {
